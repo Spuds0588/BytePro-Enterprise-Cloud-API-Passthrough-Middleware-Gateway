@@ -3,6 +3,11 @@
 Single source of truth for work in progress. Append to `history.md` when an item changes state.
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[—]` deliberately deferred (YAGNI / blocked)
 
+## Tracked tasks (GitHub issues)
+
+- [ ] [#1](../../issues/1) Host `template.yaml` in S3 to reclaim bundle headroom — unblocks every remaining feature; 197 bytes free today under the 1 KB guard
+- [ ] [#2](../../issues/2) Bind each API key to its own BytePro identity — depends on #1; plan in `docs/loan-ownership-binding.md`
+
 ## Priority 1 — Loan file documents & condition responses
 
 Highest-value workflow for title and broker partners; prioritised above every other phase.
@@ -24,7 +29,7 @@ Highest-value workflow for title and broker partners; prioritised above every ot
 Parity track with `Encompass-API-Passthrough-Middleware-Gateway-`. BytePro already ships documents and broker condition submission; the remaining items here are the underwriting-condition surfaces and a loan registration/submission convention so the family reads as one capability family.
 
 - [ ] Per-key bound BytePro user (leaked-loan-id hardening): bind each key to its own BytePro identity and key the session cache per identity instead of per role, so BytePro enforces loan visibility. Plan and open vendor questions in `docs/loan-ownership-binding.md`
-- [—] BLOCKED: per-key binding cannot land until the template gains headroom (197 free bytes under the 1 KB guard); requires S3-hosted template delivery like Encompass
+- [—] BLOCKED on [#1](../../issues/1): per-key binding cannot land until the template gains headroom (197 free bytes under the 1 KB guard); requires S3-hosted template delivery like Encompass
 - [ ] Underwriting condition read/list: read and list underwriting/preliminary/post-closing enhanced or standard conditions for a loan with the appropriate persona scope
 - [ ] Condition document association: associate condition evidence documents (prior-to-docs, prior-to-funding, post-closing evidence) to a condition through the same persona-guarded capability BytePro already exposes for fee and document writes
 - [ ] Standard condition lifecycle: create, read, update, fulfill/close standard conditions for underwriting, preliminary, and postclosing as a broker action

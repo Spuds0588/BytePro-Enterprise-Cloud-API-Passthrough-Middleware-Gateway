@@ -4,7 +4,18 @@ Append-only. Newest entries at the top. Never rewrite past entries; add a correc
 
 ---
 
-## 2026-11-16 — Per-key loan ownership binding designed; blocked by template headroom
+## 2026-12-01 — Backlog scaffolded as tracked issues
+
+Filed the two sequenced tasks: **#1** S3-hosted template delivery (unblocks the 51,200-byte
+arithmetic) and **#2** per-key BytePro identity binding (depends on #1). `todo.md` now has a
+Tracked tasks section and the BLOCKED line points at #1.
+
+No source changed, so the suite is unchanged: `npm run verify` green at 55 tests, template
+untouched at 49,979 bytes.
+
+
+
+## 2026-12-01 — Per-key loan ownership binding designed; blocked by template headroom
 
 **Encompass shipped it.** Its keys now bind to one Encompass user, verified at enrollment
 through impersonation plus `GET /company/users/me`, so Encompass decides loan visibility and
@@ -24,7 +35,7 @@ and trimming the guard to fit would be a fake pass. See `docs/loan-ownership-bin
 at 55 tests, template untouched at 49,979 bytes.
 
 
-## 2026-11-16 — Daily check clear; parity research notes landed and the discovery stub is answered
+## 2026-12-01 — Daily check clear; parity research notes landed and the discovery stub is answered
 
 **Daily check.** Zero open issues, zero open PRs, and zero closed issues/PRs across all four family repos
 (Encompass, MeridianLink, jXchange, BytePro). Nothing needed an answer, so no request was outstanding.

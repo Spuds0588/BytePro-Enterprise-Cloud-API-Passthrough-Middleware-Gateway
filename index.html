@@ -153,7 +153,7 @@ details{border-bottom:1px solid var(--line);padding:.35rem 0}
 
 <section id="deploy">
 <h2>Deploy into your own AWS account</h2>
-<p>The whole stack is one CloudFormation file with the Lambda bundle inlined, under the 51,200-byte direct-upload limit. It provisions API Gateway, a usage plan, DynamoDB, SQS FIFO with a dead-letter queue, Secrets Manager, and a NAT gateway with a static Elastic IP for BytePro's firewall allowlist.</p>
+<p>The whole stack is one CloudFormation file with the Lambda bundle inlined. It deploys directly while it fits; above 51,200 bytes the installer stages the same file in a bucket it creates, up to 1 MB. It provisions API Gateway, a usage plan, DynamoDB, SQS FIFO with a dead-letter queue, Secrets Manager, and a NAT gateway with a static Elastic IP for BytePro's firewall allowlist.</p>
 <pre><code>bash &lt;(curl -sSL https://raw.githubusercontent.com/Spuds0588/BytePro-Enterprise-Cloud-API-Passthrough-Middleware-Gateway/main/deploy.sh)</code></pre>
 <p>The installer asks for your BytePro URL, account code, and three service-account credentials, generates role invite codes, deploys the stack, and prints the gateway URL, portal URL, egress IP, and one invite link per role.</p>
 </section>

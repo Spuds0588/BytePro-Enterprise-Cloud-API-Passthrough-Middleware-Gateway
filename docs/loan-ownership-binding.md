@@ -46,18 +46,17 @@ types.
 - Which `paths` root exposes the loan's owning company, so an ownership guard could be
   added without inventing a field?
 
-## Why this is not code yet
+## Template budget is no longer the blocker
 
-`test/template.test.js` requires 1 KB of headroom under the 51,200-byte CloudFormation
-direct-upload limit, and the inline bundle lives inside `template.yaml`:
+S3-hosted template delivery (#1) landed on 2026-12-01: `scripts/build.js` caps at
+CloudFormation's 1 MB S3 limit, `--direct` keeps the strict 51,200-byte console path, and
+`deploy.sh` stages the downloaded template in a bucket it creates once the file passes
+51,200 bytes.
 
 ```
-template.yaml        49,979 bytes
-limit                51,200 bytes
-reserved headroom     1,024 bytes  (enforced by test)
-free bytes                197
+template.yaml          49,979 bytes
+direct-path headroom    1,221 bytes  (1 KB minimum, enforced while direct)
+S3-hosted limit     1,048,576 bytes
 ```
 
-197 bytes is not a feature. The prerequisite is the S3-hosted template delivery Encompass
-already uses, which takes the inline bundle out of the 51,200-byte race. That single change
-unblocks this work here and in MeridianLink.
+What remains is the binding itself and the answers to the vendor questions above.

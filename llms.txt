@@ -23,8 +23,9 @@ Agent manual: https://github.com/Spuds0588/BytePro-Enterprise-Cloud-API-Passthro
   bytes through the FIFO queue, up to 5 MB synchronously), list documents, download one by ID, and
   submit condition responses.
 - Provisions vendor keys from role-scoped invite links; the persona is chosen server-side.
-- Deploys from one CloudFormation file with the Lambda bundle inlined, behind a NAT gateway with a
-  static Elastic IP for BytePro's firewall allowlist.
+- Deploys from one CloudFormation file with the Lambda bundle inlined — direct while it fits, S3-staged
+  by the installer above 51,200 bytes (1 MB ceiling) — behind a NAT gateway with a static Elastic IP
+  for BytePro's firewall allowlist.
 
 ## API summary
 

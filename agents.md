@@ -120,7 +120,7 @@ and tests.
 | `mock/bytepro.js` | Fake BytePro Enterprise Cloud API (session, loans, documents). |
 | `infra/template.yaml` | CloudFormation source with a `//__GATEWAY_CODE__` placeholder. |
 | `template.yaml` | Generated, committed deployable template. Never edit by hand. |
-| `scripts/build.js` | Bundles `src/` into readable `dist/gateway.js`, minifies and inlines it, enforces the 51,200-byte limit, supports `--check`. |
+| `scripts/build.js` | Bundles `src/` into readable `dist/gateway.js`, minifies and inlines it, enforces the 1 MB S3-hosted limit (51,200 bytes with `--direct`), supports `--check`. |
 | `deploy.sh` | One-line AWS CloudShell deployment. |
 | `test/*.test.js` | Unit, HTTP e2e, inline-bundle, template and static guards (`node:test`). |
 
@@ -161,9 +161,13 @@ npm run verify    # build --check + tests (run before committing)
 - This machine has no AWS account, AWS CLI, or BytePro access. The template is logically tested
   (resources, wiring, size, embedded code, executed bundle) but **never deployed here**. `history.md`
   records the exact probe output.
-- `scripts/build.js` minifies whitespace from the inlined deploy copy only (`dist/` stays readable) to
-  stay under CloudFormation's 51,200-byte direct-upload limit. `test/template.test.js` enforces at
-  least 1 KB of headroom; a change that breaks it must shrink the deploy surface, not raise the guard.
+- `scripts/build.js` minifies whitespace from the inlined deploy copy only (`dist/` stays readable) and
+  writes it into `template.yaml`. The build caps at CloudFormation's 1,048,576-byte S3-hosted limit;
+  `deploy.sh` measures the downloaded template and stages it through
+  `<stack>-templates-<account>-<region>` (`ARTIFACT_BUCKET` overrides the name) once it passes 51,200
+  bytes. While the template still fits the direct path, `test/template.test.js` enforces at least 1 KB
+  of headroom; a change that breaks it must shrink the deploy surface, not raise the guard. Current
+  headroom is 1,221 bytes.
 - Local fakes prove routing, auth, masking, session caching, and retry behavior — not AWS resource
   behavior or real BytePro payload shapes.
 

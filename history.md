@@ -4,6 +4,18 @@ Append-only. Newest entries at the top. Never rewrite past entries; add a correc
 
 ---
 
+## 2026-12-07 — Docs aligned with S3-hosted delivery
+
+The README, `agents.md`, `llms.txt`, the landing page, `CONTRIBUTING.md`, the PR template, and
+`docs/loan-ownership-binding.md` still treated the 51,200-byte ceiling as absolute, and one
+sentence in the feature list still claimed "no S3 bucket". They now describe the path
+`deploy.sh` actually takes: direct while the template fits, S3-staged above 51,200 bytes with
+a 1 MB ceiling, and a 1 KB headroom guard that applies only while the direct path is in use.
+The binding document's "Why this is not code yet" section is replaced by the current budget,
+because #1 landed and template room is no longer the blocker for #2.
+
+**Verified:** docs only; `npm run verify` still passes (55 tests).
+
 ## 2026-12-01 — S3-hosted template delivery (#1); per-key binding unblocked
 
 `scripts/build.js` caps at CloudFormation's 1 MB S3-hosted limit with `--direct` kept for the strict

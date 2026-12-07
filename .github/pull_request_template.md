@@ -37,7 +37,7 @@ Explain what remains unproven, and whether you need help from someone with a ten
 
 - [ ] `README.md`, `llms.txt`, `index.html`, `todo.md`, and `agents.md` updated for behavior or API changes
 - [ ] `template.yaml` is generated from `infra/template.yaml`, not hand-edited
-- [ ] At least 1 KB of CloudFormation headroom remains
+- [ ] `template.yaml` fits the path `deploy.sh` takes: ≤51,200 bytes with 1 KB of headroom while it deploys directly, ≤1 MB when S3-staged
 
 ## Reviewer notes
 

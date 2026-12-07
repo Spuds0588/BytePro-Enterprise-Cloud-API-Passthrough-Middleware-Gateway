@@ -37,8 +37,9 @@ deployment better.
 - If you change an endpoint, payload, persona path, or deployment resource, update `README.md`,
   `llms.txt`, `index.html`, `todo.md`, and `agents.md` in the same PR.
 - `template.yaml` is generated from `infra/template.yaml`. Run `npm run build`; never hand-edit the
-  generated file. `template.yaml` must stay in sync with the build and under CloudFormation's
-  51,200-byte limit with at least 1 KB of headroom.
+  generated file. `template.yaml` must stay in sync with the build and fit the path `deploy.sh` takes:
+  under 1 MB (the S3-hosted limit), and under 51,200 bytes with at least 1 KB of headroom while it
+  still deploys directly.
 - State exactly what you ran. "Tested locally with the fake BytePro" is useful; "works" is not.
 - Use the [PR template](.github/pull_request_template.md). It asks what you verified, what you could not
   validate, and whether a regression test exists.

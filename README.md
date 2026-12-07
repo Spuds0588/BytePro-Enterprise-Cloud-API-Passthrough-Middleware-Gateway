@@ -52,9 +52,10 @@ borrower PII in an issue, PR, screenshot, or log.
 - **Role-scoped onboarding** — the lender shares a title, broker, or appraisal invite link; the vendor
   enters a company name and developer email; the gateway binds the key to that persona server-side.
   No admin token and no per-vendor admin work.
-- **One-file deployment** — a single CloudFormation template that deploys directly while it fits and through S3 once it
-outgrows the 51,200-byte direct-upload limit
-  with the Lambda bundle inlined; no S3 bucket, no zip, no build step in AWS.
+- **One-file deployment** — a single CloudFormation template with the Lambda bundle inlined. `deploy.sh` deploys it
+  directly while it fits; past 51,200 bytes it stages the same file in an S3 bucket it creates
+  (`ARTIFACT_BUCKET` overrides the name), which raises CloudFormation's limit to 1 MB. No zip and no build
+  step in AWS.
 - **Static egress IP** — the template provisions a VPC, NAT gateway, and Elastic IP so Byte Software
   can allowlist one address.
 

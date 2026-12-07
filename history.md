@@ -4,6 +4,21 @@ Append-only. Newest entries at the top. Never rewrite past entries; add a correc
 
 ---
 
+## 2026-12-01 — S3-hosted template delivery (#1); per-key binding unblocked
+
+`scripts/build.js` caps at CloudFormation's 1 MB S3-hosted limit with `--direct` kept for the strict
+51,200-byte path. `deploy.sh` now measures the downloaded template: above 51,200 bytes it creates or
+reuses `<stack>-templates-<account>-<region>` and passes `--s3-bucket`, which the CLI requires above
+that size. The 197-byte budget no longer gates #2.
+
+Also fixed while touching the same lines: the template download used `curl -sSL`, so a 404 wrote an
+HTML error page to disk and the failure only surfaced as a confusing CloudFormation parse error. It
+is `-f` now with an explicit message.
+
+**Verified:** `npm run verify` → 55 tests pass; template unchanged at 49,979 bytes, so the direct
+path is the one exercised today. **Not verified:** no deployment (no AWS credentials here).
+
+
 ## 2026-12-01 — Backlog scaffolded as tracked issues
 
 Filed the two sequenced tasks: **#1** S3-hosted template delivery (unblocks the 51,200-byte

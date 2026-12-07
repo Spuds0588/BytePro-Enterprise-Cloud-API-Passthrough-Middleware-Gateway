@@ -5,8 +5,10 @@
  * Builds dist/gateway.js (single CommonJS bundle, readable) and inlines a
  * minified copy into the deployable template.yaml from infra/template.yaml.
  *
- * Usage: node scripts/build.js [--check]
- *   --check  fail if the committed template.yaml is out of date
+ * Usage: node scripts/build.js [--check] [--direct]
+ *   --check   fail if the committed template.yaml is out of date
+ *   --direct  enforce CloudFormation's 51,200-byte direct-upload cap instead of the
+ *             1 MB S3-hosted cap that deploy.sh uses above the direct limit
  */
 
 const fs = require("node:fs");
@@ -20,7 +22,13 @@ const outputPath = path.join(root, "template.yaml");
 const distPath = path.join(root, "dist", "gateway.js");
 const PLACEHOLDER = /^[ \t]*\/\/__GATEWAY_CODE__$/m;
 const INDENT = " ".repeat(9);
-const LIMIT_BYTES = 51200;
+const DIRECT_LIMIT_BYTES = 51200;
+// CloudFormation's limit for a template body stored in an S3 object (1 MB). deploy.sh
+// publishes through S3 once the template passes the direct-upload limit, so this is the
+// real ceiling; --direct keeps the strict 51,200-byte check for the console path.
+const S3_LIMIT_BYTES = 1024 * 1024;
+const DIRECT_ONLY = process.argv.includes("--direct");
+const LIMIT_BYTES = DIRECT_ONLY ? DIRECT_LIMIT_BYTES : S3_LIMIT_BYTES;
 
 function bundle(entryId) {
   const modules = new Map();
@@ -175,7 +183,11 @@ const inlined = minified
 
 const rendered = source.replace(PLACEHOLDER, () => inlined);
 const bytes = Buffer.byteLength(rendered);
-if (bytes > LIMIT_BYTES) throw new Error(`template.yaml would be ${bytes} bytes, over CloudFormation's ${LIMIT_BYTES}-byte limit`);
+if (bytes > LIMIT_BYTES) {
+  const which = DIRECT_ONLY ? "direct-upload" : "S3-hosted";
+  throw new Error(`template.yaml would be ${bytes} bytes, over CloudFormation's ${LIMIT_BYTES}-byte ${which} limit`);
+}
+const delivery = DIRECT_ONLY ? "direct upload" : bytes > DIRECT_LIMIT_BYTES ? "S3-hosted" : "direct upload";
 
 fs.mkdirSync(path.dirname(distPath), { recursive: true });
 fs.writeFileSync(distPath, code);
@@ -186,8 +198,8 @@ if (process.argv.includes("--check")) {
     console.error("template.yaml is stale. Run: npm run build");
     process.exit(1);
   }
-  console.log(`template.yaml is up to date (${bytes} bytes, ${LIMIT_BYTES - bytes} bytes headroom)`);
+  console.log(`template.yaml is up to date (${bytes} bytes, ${delivery}, ${LIMIT_BYTES - bytes} bytes headroom)`);
 } else {
   fs.writeFileSync(outputPath, rendered);
-  console.log(`Wrote dist/gateway.js (${Buffer.byteLength(code)} bytes) and template.yaml (${bytes} bytes, ${LIMIT_BYTES - bytes} bytes headroom)`);
+  console.log(`Wrote dist/gateway.js (${Buffer.byteLength(code)} bytes) and template.yaml (${bytes} bytes, ${delivery}, ${LIMIT_BYTES - bytes} bytes headroom)`);
 }

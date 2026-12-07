@@ -12,13 +12,31 @@ test("committed template.yaml matches the build", () => {
   execFileSync(process.execPath, ["scripts/build.js", "--check"], { cwd: root, stdio: "pipe" });
 });
 
-test("template stays under CloudFormation's direct upload limit", () => {
-  assert.ok(Buffer.byteLength(template) < 51200, `template.yaml is ${Buffer.byteLength(template)} bytes`);
+const DIRECT_LIMIT = 51200;
+const S3_LIMIT = 1024 * 1024;
+
+test("template fits the deployment path deploy.sh uses", () => {
+  const bytes = Buffer.byteLength(template);
+  assert.ok(bytes <= S3_LIMIT, `template.yaml is ${bytes} bytes, over CloudFormation's S3-hosted limit`);
+  if (bytes <= DIRECT_LIMIT) {
+    assert.ok(
+      bytes <= DIRECT_LIMIT - 1024,
+      `template.yaml is ${bytes} bytes (${DIRECT_LIMIT - bytes} bytes headroom)`
+    );
+    return;
+  }
+  assert.match(deploy, /--s3-bucket/, "over the direct-upload limit, deploy.sh must publish via S3");
 });
 
-test("template keeps at least 1 KB of deployment headroom", () => {
-  const bytes = Buffer.byteLength(template);
-  assert.ok(bytes <= 51200 - 1024, `template.yaml is ${bytes} bytes (${51200 - bytes} bytes headroom)`);
+test("deploy falls back to an S3 bucket once the template outgrows the direct limit", () => {
+  const build = fs.readFileSync(path.join(root, "scripts", "build.js"), "utf8");
+  assert.match(build, /const DIRECT_LIMIT_BYTES = 51200;/);
+  assert.match(build, /const S3_LIMIT_BYTES = 1024 \* 1024;/);
+  assert.match(build, /--direct/);
+  assert.match(deploy, /ARTIFACT_BUCKET/);
+  assert.match(deploy, /aws s3 mb/);
+  assert.match(deploy, /S3_LIMIT=1048576/);
+  assert.match(deploy, /--s3-bucket/);
 });
 
 test("template embeds the handler and leaves no placeholder", () => {

@@ -52,7 +52,8 @@ borrower PII in an issue, PR, screenshot, or log.
 - **Role-scoped onboarding** — the lender shares a title, broker, or appraisal invite link; the vendor
   enters a company name and developer email; the gateway binds the key to that persona server-side.
   No admin token and no per-vendor admin work.
-- **One-file deployment** — a single CloudFormation template under the 51,200-byte direct-upload limit
+- **One-file deployment** — a single CloudFormation template that deploys directly while it fits and through S3 once it
+outgrows the 51,200-byte direct-upload limit
   with the Lambda bundle inlined; no S3 bucket, no zip, no build step in AWS.
 - **Static egress IP** — the template provisions a VPC, NAT gateway, and Elastic IP so Byte Software
   can allowlist one address.
@@ -74,10 +75,15 @@ and deploys `BytePro-Mortgage-Gateway` with `CAPABILITY_IAM`. It prints:
 - three ready-to-share role links, e.g. `...?role=title&code=...`
 
 Environment overrides: `STACK_NAME`, `AWS_REGION`, `TEMPLATE_URL`, `TITLE_INVITE_CODE`,
-`BROKER_INVITE_CODE`, `APPRAISAL_INVITE_CODE`.
+`BROKER_INVITE_CODE`, `APPRAISAL_INVITE_CODE`, and `ARTIFACT_BUCKET` (only consulted once the
+template passes the direct-upload limit).
 
 Prefer the console? Upload `template.yaml` directly in CloudFormation and fill in the same parameters.
-It stays under the 51,200-byte direct-upload limit.
+The committed template fits the 51,200-byte direct-upload limit today, so the script deploys straight
+from the downloaded file. When a change pushes it past that, `deploy.sh` creates (or reuses
+`ARTIFACT_BUCKET`) a bucket and passes `--s3-bucket`, because CloudFormation rejects request bodies
+over 51,200 bytes; its S3-hosted limit is 1 MB. `node scripts/build.js --check --direct` still
+enforces the smaller cap so the console path stays proven.
 
 ### Smoke test after deploy
 

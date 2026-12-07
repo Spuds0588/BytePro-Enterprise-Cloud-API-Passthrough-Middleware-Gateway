@@ -26,9 +26,38 @@ APPRAISAL_INVITE_CODE="${APPRAISAL_INVITE_CODE:-$(code)}"
 
 TEMPLATE_FILE="$(mktemp)"
 trap 'rm -f "$TEMPLATE_FILE"' EXIT
-curl -sSL "$TEMPLATE_URL" -o "$TEMPLATE_FILE"
+if ! curl -fsSL "$TEMPLATE_URL" -o "$TEMPLATE_FILE"; then
+  echo "Could not download ${TEMPLATE_URL}" >&2
+  exit 1
+fi
+
+TEMPLATE_BYTES="$(wc -c < "$TEMPLATE_FILE" | tr -d ' ')"
+DIRECT_LIMIT=51200
+S3_LIMIT=1048576
+S3_ARGS=()
+if [ "$TEMPLATE_BYTES" -gt "$S3_LIMIT" ]; then
+  echo "Template is ${TEMPLATE_BYTES} bytes; CloudFormation's S3-hosted limit is ${S3_LIMIT}." >&2
+  exit 1
+fi
+if [ "$TEMPLATE_BYTES" -gt "$DIRECT_LIMIT" ]; then
+  # Above 51,200 bytes CloudFormation needs the template in S3; --s3-bucket is required.
+  ARTIFACT_BUCKET="${ARTIFACT_BUCKET:-$(printf '%s' "$STACK_NAME" | tr '[:upper:]' '[:lower:]')-templates-$(aws sts get-caller-identity --query Account --output text)-${AWS_REGION}}"
+  if ! aws s3api head-bucket --bucket "$ARTIFACT_BUCKET" >/dev/null 2>&1; then
+    echo "Creating template bucket s3://${ARTIFACT_BUCKET}"
+    S3_MB_ARGS=()
+    if [ "$AWS_REGION" != "us-east-1" ]; then
+      S3_MB_ARGS=(--region "$AWS_REGION")
+    fi
+    aws s3 mb "s3://$ARTIFACT_BUCKET" "${S3_MB_ARGS[@]}" >/dev/null
+  fi
+  S3_ARGS=(--s3-bucket "$ARTIFACT_BUCKET")
+  echo "Template OK (${TEMPLATE_BYTES} bytes, over the direct-upload limit); uploading via s3://${ARTIFACT_BUCKET}"
+else
+  echo "Template OK (${TEMPLATE_BYTES} bytes; direct upload)"
+fi
 
 aws cloudformation deploy \
+  "${S3_ARGS[@]}" \
   --stack-name "$STACK_NAME" \
   --template-file "$TEMPLATE_FILE" \
   --capabilities CAPABILITY_IAM \
